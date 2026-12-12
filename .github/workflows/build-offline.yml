@@ -12,8 +12,8 @@ on:
         description: "Gradle version (AGP 8.13 needs 8.13 or newer)"
         default: "8.13"
       kotlin:
-        description: "Kotlin plugin version"
-        default: "2.1.21"
+        description: "Kotlin plugin version (litertlm 0.20.1 needs 2.4.0 or newer)"
+        default: "2.4.0"
       litert:
         description: "litertlm-android version (latest.release or e.g. 0.20.1)"
         default: "latest.release"
@@ -37,7 +37,10 @@ jobs:
         run: |
           sed -i 's/version "8.5.2"/version "${{ inputs.agp }}"/; s/version "1.9.24"/version "${{ inputs.kotlin }}"/' build.gradle.kts
           sed -i 's/litertlm-android:latest.release/litertlm-android:${{ inputs.litert }}/' app/build.gradle.kts
+          # Kotlin 2.2+ no longer accepts the old kotlinOptions block; the JDK 17 default is the same target.
+          sed -i '/kotlinOptions {/,/^    }/d' app/build.gradle.kts
           grep -n "version" build.gradle.kts
+          grep -n "kotlinOptions" app/build.gradle.kts || echo "kotlinOptions removed"
           grep -n "litertlm" app/build.gradle.kts
 
       - name: Build debug APK with offline engine
