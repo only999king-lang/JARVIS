@@ -1,11 +1,13 @@
 package com.jarvis.assistant
 
+import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 
 /**
  * On-device LLM through Google's LiteRT-LM. Needs a .litertlm model file (see the Models tab).
  * The engine is loaded once and reused; loading can take around 10 seconds.
+ * CPU backend is used because it works on every phone.
  */
 object OfflineLlm {
     const val SUPPORTED = true
@@ -18,7 +20,7 @@ object OfflineLlm {
         var e = engine
         if (e == null || loadedPath != modelPath) {
             close()
-            val fresh = Engine(EngineConfig(modelPath = modelPath))
+            val fresh = Engine(EngineConfig(modelPath = modelPath, backend = Backend.CPU()))
             fresh.initialize()
             engine = fresh
             loadedPath = modelPath
@@ -26,7 +28,7 @@ object OfflineLlm {
         }
         val conversation = e.createConversation()
         try {
-            return conversation.sendMessage(prompt).toString().trim()
+            return conversation.sendMessage(prompt).text.toString().trim()
         } finally {
             conversation.close()
         }
