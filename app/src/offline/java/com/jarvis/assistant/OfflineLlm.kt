@@ -28,7 +28,7 @@ object OfflineLlm {
         }
         val conversation = e.createConversation()
         try {
-            return conversation.sendMessage(prompt).text.toString().trim()
+            return conversation.sendMessage(prompt).toString().trim()
         } finally {
             conversation.close()
         }
