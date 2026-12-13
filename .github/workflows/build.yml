@@ -1,12 +1,16 @@
 name: Build Jarvis APK
 
+# Two independent jobs:
+#  - normal:  the known-good build (no offline engine). Always produces Jarvis-debug-apk.
+#  - offline: builds WITH the on-device LLM engine on newer versions. If it fails,
+#             the normal APK is still produced, so you always have a working app.
 on:
   push:
     branches: [main, master]
   workflow_dispatch:
 
 jobs:
-  build:
+  normal:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,10 +24,61 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build debug APK
+      - name: Build debug APK (normal)
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: Jarvis-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+  offline:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Patch to newer versions (runner only, repo files unchanged)
+        run: |
+          sed -i 's/version "8.5.2"/version "8.13.0"/; s/version "1.9.24"/version "2.4.0"/' build.gradle.kts
+          sed -i 's/litertlm-android:latest.release/litertlm-android:0.20.1/' app/build.gradle.kts
+          sed -i '/kotlinOptions {/,/^    }/d' app/build.gradle.kts
+          grep -n "version" build.gradle.kts
+
+      - name: Build debug APK with offline engine
+        run: |
+          set -o pipefail
+          gradle assembleDebug -Poffline=true -Pandroid.useAndroidX=true \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Key error lines (on failure)
+        if: failure()
+        run: |
+          {
+            echo '### Key errors (copy this and send)'
+            echo '```'
+            grep -nE "^e: |error: |Unresolved|Cannot access|incompatible|Unsupported|Internal compiler|OutOfMemory|metadata" build.log | head -30 || true
+            echo '--- caused by ---'
+            grep -n "Caused by:" build.log | head -12 || true
+            echo '--- what went wrong ---'
+            grep -n -A8 "What went wrong" build.log | head -20 || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Jarvis-offline-apk
+          path: app/build/outputs/apk/debug/*.apk
+          
