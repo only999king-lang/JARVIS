@@ -1,0 +1,46 @@
+name: Build Jarvis APK
+
+# One job, one APK: online + offline (on-device model) in the same app.
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Build debug APK
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Key error lines (on failure)
+        if: failure()
+        run: |
+          {
+            echo '### Key errors (copy this and send)'
+            echo '```'
+            grep -nE "^e: |error: |Unresolved|Cannot access|incompatible|Unsupported|Internal compiler|OutOfMemory|metadata" build.log | head -30 || true
+            echo '--- caused by ---'
+            grep -n "Caused by:" build.log | head -12 || true
+            echo '--- what went wrong ---'
+            grep -n -A8 "What went wrong" build.log | head -20 || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
