@@ -77,3 +77,23 @@ Settings > Accessibility > Jarvis ON karo (Doctor tab mein button hai). Phir:
 - "karo: <koi bhi kaam>" - jaise "karo: settings mein wifi kholo".
 - "ruko" bolne par agent turant rukta hai. Bank/payment apps aur password fields mein kaam nahi karta.
 Iske liye Groq ya Gemini key aur internet chahiye. Vivo par Autostart/battery settings na hon to Android service band kar sakta hai.
+
+
+## Universal phone control (kisi bhi app mein)
+Accessibility ON ho to bolo: "facebook pe meri latest post dikhao", "instagram mein reels dekho", "whatsapp pe chat padho".
+- App ka naam + kaam bolo, Jarvis app kholkar screen padhta hai aur tap/scroll/type karta hai (max 28 step).
+- Jin screens par text nahi hota, wo Gemini ko screen ki photo bhejkar samajhta hai (Android 11+, Gemini key chahiye).
+- Post, comment, message bhejna, share, delete, follow, kharidna jaise kaam se pehle "haan/nahi" poochta hai.
+- "ruko" bolne par turant ruk jata hai. Bank/payment apps, password, OTP kabhi nahi.
+- System commands: "phone lock karo", "back jao", "home jao", "recent apps", "notification kholo", "quick settings".
+
+
+## Privacy
+Settings > Privacy: Privacy mode ON (default) = screen ki photo kabhi cloud ko nahi jaati, sirf text. Apni block list (jaise messages, gallery) bhi bana sakte ho.
+"Cloud par kya bheja gaya, dekho" har cloud call ka time, provider aur size dikhata hai (content nahi).
+
+
+## Floating orb
+Doctor tab > "Floating orb ON / OFF". Pehli baar "Display over other apps" allow karo.
+Orb kisi bhi app ke upar rehta hai: dabao to Jarvis sunta hai, kaam ke dauran dabao to turant ruk jata hai (STOP). Drag karke kahin bhi rakh sakte ho.
+Neela = taiyaar, narangi = kaam kar raha hai, peela = tumhari haan/nahi ka intezaar.
